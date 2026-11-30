@@ -1,6 +1,6 @@
-# Yalla Teer
+# Yalla Nteer
 
-Yalla Teer is a flight reservation platform built with Laravel 12, Blade, Tailwind CSS, and MySQL. Travelers can search and compare flights, enter passenger details, choose seats, and complete checkout. Airline staff manage flights and seat inventory, and platform administrators oversee airlines, bookings, and payments.
+Yalla Nteer is a flight reservation platform built with Laravel 12, Blade, Tailwind CSS, and MySQL. Travelers can search and compare flights, enter passenger details, choose seats, and complete checkout. Airline staff manage flights and seat inventory, and platform administrators oversee airlines, bookings, and payments.
 
 ## Features
 
@@ -27,7 +27,7 @@ Use PHP 8.2 or later with `pdo_mysql`, Composer, Node.js with npm, and a running
    npm ci
    ```
 
-2. Create a local MySQL database named `yallaTeer` and update `.env` with your local credentials. Set `DB_PASSWORD` to your MySQL password if your account uses one.
+2. Create a local MySQL database named `yallaNTeer` and update `.env` with your local credentials. Set `DB_PASSWORD` to your MySQL password if your account uses one.
 
    ```dotenv
    APP_URL=http://127.0.0.1:8011
