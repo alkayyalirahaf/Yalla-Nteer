@@ -5,22 +5,25 @@
     <script src="{{ asset('assets/theme.js') }}"></script>
     <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Travel') | Yalla Teer</title>
-    <link rel="icon" href="{{ asset('assets/yallateer-wordmark.png') }}">
+    <title>@yield('title', 'Travel') | {{ __('Wijha') }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('assets/wijha-mark.svg') }}">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&amp;display=swap">
     @section('display-font')@show
     <link rel="stylesheet" href="{{ asset('assets/theme-tokens.css') }}">
     @stack('framework-styles')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="stylesheet" href="{{ asset('assets/booking-backdrop.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/site-wordmark.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/site-footer.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/theme-switch.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/assistant-shortcut.css') }}">
 </head>
-<body class="@yield('body-class')">
+<body class="site-backdrop @yield('body-class')">
     <a class="skip" href="#main">{{ __('Skip to content') }}</a>
     <header class="site-header">
         <div class="wrap bar">
             <a class="brand" href="{{ route('home') }}">
-                <img src="{{ asset('assets/yallateer-wordmark.png') }}" width="174" height="59" alt="{{ __('YallaTeer home') }}">
+                <x-site-wordmark />
             </a>
             <x-theme-switch />
             <button class="menu-toggle" type="button" aria-label="{{ __('Open navigation') }}" data-open-label="{{ __('Open navigation') }}" data-close-label="{{ __('Close navigation') }}" aria-expanded="false" aria-controls="primary-nav" hidden>
@@ -39,7 +42,7 @@
             </nav>
         </div>
     </header>
-    <main id="main" class="wrap main">
+    <main id="main" class="wrap main booking-backdrop">
         @section('page-status')
             @if(session('status')) <x-toast>{{ session('status') }}</x-toast> @endif
             @if(session('success') && session('success') !== session('status')) <x-toast type="success">{{ session('success') }}</x-toast> @endif
@@ -64,20 +67,11 @@
         @endif
         @yield('content')
     </main>
-    <footer class="site-footer">
-        <div class="wrap bar">
-            <a class="brand" href="{{ route('home') }}"><img src="{{ asset('assets/yallateer-wordmark.png') }}" width="174" height="59" alt="{{ __('YallaTeer home') }}"></a>
-            @section('footer-links')
-            <nav aria-label="{{ __('Footer') }}">
-                @foreach(['about' => 'About', 'faq' => 'FAQ', 'terms' => 'Terms', 'privacy' => 'Privacy', 'contact' => 'Contact', 'assistant' => 'AI assistant'] as $name => $label)
-                    <a href="{{ route($name) }}">{{ __($label) }}</a>
-                @endforeach
-            </nav>
-            @show
-        </div>
-    </footer>
+    @section('footer-links')
+        <x-site-footer />
+    @show
     <div class="site-toasts">@stack('toasts')</div>
-    @unless(request()->is('admin', 'admin/*', 'airline', 'airline/*'))
+    @unless(request()->is('admin', 'admin/*', 'airline', 'airline/*') || request()->routeIs('assistant', 'my.assistant', 'my.assistant.*'))
         <x-assistant-shortcut />
     @endunless
 </body>

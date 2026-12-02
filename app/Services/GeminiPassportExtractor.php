@@ -6,6 +6,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class GeminiPassportExtractor implements PassportExtraction
@@ -122,16 +123,19 @@ class GeminiPassportExtractor implements PassportExtraction
         try {
             $response = Http::withHeaders(['x-goog-api-key' => $apiKey])
                 ->acceptJson()
-                ->connectTimeout(5)
-                ->timeout(20)
+                ->connectTimeout(12)
+                ->timeout(45)
                 ->post('https://generativelanguage.googleapis.com/v1beta/models/'.$model.':generateContent', $payload);
         } catch (ConnectionException $exception) {
+            preg_match('/cURL error (\d+)/', $exception->getMessage(), $curlError);
+            Log::warning('Gemini passport scan connection failed.', ['curl_code' => $curlError[1] ?? null]);
             throw $this->unavailable($exception);
         } catch (Throwable $exception) {
             throw $this->unavailable($exception);
         }
 
         if (! $response->successful()) {
+            Log::warning('Gemini rejected the passport scan request.', ['status' => $response->status()]);
             throw $this->unavailable();
         }
 

@@ -30,8 +30,12 @@ class AiConversationController
         $airports = Airport::with('city')->orderBy('code')->get();
         $cities = City::orderBy('name')->get();
         $filters = [];
+        $comparisonFlights = app(FlightSearchService::class)->availableFlights()
+            ->whereHas('flightClasses.seats', fn ($seats) => $seats->where('status', 'available'))
+            ->with(['airline', 'originAirport', 'destinationAirport'])
+            ->orderBy('departure_at')->get();
 
-        return compact('conversations', 'available', 'airports', 'cities', 'filters');
+        return compact('conversations', 'available', 'airports', 'cities', 'filters', 'comparisonFlights');
     }
 
     public function store(Request $request, AiService $ai, FlightSearchService $search)
@@ -95,7 +99,13 @@ class AiConversationController
         try {
             $tips = $ai->reply($data['mode'], $data['message'], $snapshot);
         } catch (\RuntimeException $exception) {
-            return back()->withInput()->withErrors(['assistant' => $exception->getMessage()]);
+            if ($data['mode'] !== 'compare') {
+                return back()->withInput()->withErrors(['assistant' => $exception->getMessage()]);
+            }
+
+            $tips = [preg_match('/\p{Arabic}/u', $data['message'])
+                ? 'تعذّر الاتصال بمساعد الذكاء الاصطناعي. تفاصيل الرحلات المختارة أدناه من قاعدة بيانات الموقع.'
+                : 'The AI assistant is unavailable. The selected flight details below come from our booking database.'];
         }
 
         $transcript = [

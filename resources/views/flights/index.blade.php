@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', __('Find flights'))
+@section('body-class', 'flights-page')
 
 @section('content')
 <div class="flight-search-page">
@@ -36,10 +37,17 @@
         @if($filters['leg'] === 'return')
             <a class="button secondary flight-change-outbound" href="{{ route('flights.search', array_diff_key(array_merge($filters, ['leg' => 'outbound']), ['outbound_class_id' => true])) }}">{{ __('← Change outbound selection') }}</a>
         @endif
-        <div class="stack section">
+        <div class="flight-results-list">
         @forelse($flights as $flight)
             <article class="panel flight-result">
-                <x-flight-card :flight="$flight" :preferred-cabin="$filters['cabin'] ?? null" :show-fare="false" />
+                <x-flight-card :flight="$flight" :preferred-cabin="$filters['cabin'] ?? null" :show-fare="false">
+                    @if($flights->count() > 1)
+                        <label class="flight-compare-choice">
+                            <input type="checkbox" name="flights[]" value="{{ $flight->id }}" form="compare-flights">
+                            <span>{{ __('Compare this flight') }}</span>
+                        </label>
+                    @endif
+                </x-flight-card>
                 @foreach($flight->flightClasses as $class)
                     <div class="flight-result__fare">
                         <p class="flight-fare-cabin"><strong>{{ __(ucfirst($class->class)) }}</strong><span>{{ __(':count seats available', ['count' => $class->available_seats_count]) }}</span></p>
@@ -61,14 +69,6 @@
                         @endif
                     </div>
                 @endforeach
-                @if($flights->count() > 1)
-                    <footer class="flight-result__footer">
-                        <label class="flight-compare-choice">
-                            <input type="checkbox" name="flights[]" value="{{ $flight->id }}" form="compare-flights">
-                            <span>{{ __('Compare this flight') }}</span>
-                        </label>
-                    </footer>
-                @endif
             </article>
         @empty
             <p class="notice">{{ __('No available flights match this search.') }}</p>

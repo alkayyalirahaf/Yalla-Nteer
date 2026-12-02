@@ -9,7 +9,7 @@
         @case('ticket') <path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zm12 0v2m0 2v2m0 2v2"/> @break
     @case('light') <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0"/> @break
         @case('dark') <path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/> @break
-        @case('system') <path d="M3 4h18v13H3z M8 21h8m-4-4v4"/> @break
+        @case('globe') <circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/> @break
         @case('Dashboard') <path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/> @break
         @case('Customers') <path d="M15 8a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M5 21v-2a7 7 0 0 1 14 0v2"/> @break
         @case('Countries') <path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M3 12h18 M12 3q-8 9 0 18 8-9 0-18"/> @break

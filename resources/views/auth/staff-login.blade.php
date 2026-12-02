@@ -5,7 +5,7 @@
 @section('content')
 <section class="staff-login panel narrow" aria-labelledby="staff-login-title">
     <a class="staff-login-brand" href="{{ route('home') }}">
-        <img src="{{ asset('assets/yallateer-wordmark.png') }}" width="174" alt="Yalla Teer">
+        <x-site-wordmark />
     </a>
     <h1 id="staff-login-title">{{ __($title) }}</h1>
     <form method="POST" action="{{ route($submitRoute) }}" class="stack">

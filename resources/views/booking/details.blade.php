@@ -12,6 +12,9 @@
     $isConfirmation = request()->routeIs('book.confirmation');
     $canPay = !($admin ?? false) && $booking->status === 'pending' && !$paid && $hold;
 @endphp
+@unless($admin ?? false)
+    @include('booking.ticket-styles')
+@endunless
 <div @class(['stack', 'booking-details' => !($admin ?? false), 'booking-review' => $isReview])>
     <header class="booking-details-heading">
         <div>
@@ -45,11 +48,15 @@
                     <p>Held seats: {{ collect($hold['seats'][$leg->direction])->map(fn ($id) => $heldSeats->get($id))->implode(', ') }}</p>
                 @endif
                 @foreach($leg->tickets as $ticket)
+                    @if(!($admin ?? false) && $ticket->status === 'issued' && in_array($booking->status, ['confirmed', 'completed'], true))
+                        <div class="stack">
+                            @include('booking.ticket-card', ['bookingCode' => $booking->code])
+                            <a class="button secondary" href="{{ route('my.ticket', $ticket->ticket_number) }}">{{ __('View ticket') }}<span class="sr-only"> for {{ $ticket->passenger->first_name }} {{ $ticket->passenger->last_name }}</span></a>
+                        </div>
+                        @continue
+                    @endif
                     <div class="booking-ticket-row">
                         <p><strong>{{ $ticket->passenger->first_name }} {{ $ticket->passenger->last_name }}</strong> <span>{{ __('Seat') }} {{ $ticket->seat?->seat_number ?? 'Unassigned' }} · Ticket {{ $ticket->ticket_number }}</span></p>
-                        @if(!($admin ?? false) && $ticket->status === 'issued' && in_array($booking->status, ['confirmed', 'completed'], true))
-                            <a class="button secondary" href="{{ route('my.ticket', $ticket->ticket_number) }}">{{ __('View ticket') }}<span class="sr-only"> for {{ $ticket->passenger->first_name }} {{ $ticket->passenger->last_name }}</span></a>
-                        @endif
                     </div>
                 @endforeach
             </div>

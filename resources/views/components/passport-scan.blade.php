@@ -16,7 +16,7 @@
         </label>
         <label class="passport-scan-consent">
             <input type="checkbox" data-passport-consent>
-            <span>{{ __('Send this photo to Google for a one-time scan.') }} <small>{{ __('Yalla Teer does not keep it.') }}</small></span>
+            <span>{{ __('Send this photo to Google for a one-time scan.') }} <small>{{ __('Wijha does not keep it.') }}</small></span>
         </label>
         <button class="button secondary" type="button" data-passport-scan-button>{{ __('Scan passport') }}</button>
         <p role="status" aria-live="polite" data-passport-status></p>
@@ -84,11 +84,16 @@
                     },
                     credentials: 'same-origin',
                 });
-                const data = await response.json();
+                const scanUnavailable = 'Passport scanning is unavailable. Please enter the details manually.';
+                if (response.status === 419) {
+                    throw new Error('Your session expired. Refresh the page and try scanning again.');
+                }
 
-                if (!response.ok || data.available !== true || !data.fields) {
-                    const message = Array.isArray(data.warnings) ? data.warnings[0] : null;
-                    throw new Error(message || 'Passport scanning is unavailable. Please enter the details manually.');
+                const data = await response.json().catch(() => null);
+
+                if (!response.ok || data?.available !== true || !data.fields) {
+                    const message = Array.isArray(data?.warnings) ? data.warnings[0] : null;
+                    throw new Error(message || scanUnavailable);
                 }
 
                 for (const message of (Array.isArray(data.warnings) ? data.warnings : [])) {

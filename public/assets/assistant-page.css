@@ -1,0 +1,178 @@
+.assistant-page .assistant-chat {
+    --chat-space: clamp(.85rem, 3vw, 1.5rem);
+}
+
+.assistant-page .assistant-room,
+.assistant-page .assistant-history {
+    border-radius: 1rem;
+    box-shadow: 0 10px 32px rgb(0 0 0 / .10);
+}
+
+.assistant-page .assistant-room-header {
+    padding: .85rem var(--chat-space);
+    background: var(--wijha-charcoal);
+    border-color: var(--ui-border);
+}
+
+.assistant-page .assistant-room-header h1 {
+    color: var(--wijha-ivory);
+    font: 700 clamp(1.15rem, 2.5vw, 1.5rem)/1.25 var(--site-font);
+}
+
+.assistant-room-identity { flex: 1; min-inline-size: 0; }
+.assistant-room-identity p { margin: .15rem 0 0; color: #C9C1B4; font-size: .8rem; }
+.assistant-page .assistant-room-header > .assistant-room-icon { border: 1px solid #655237; }
+
+.assistant-new-chat {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding: .35rem .6rem;
+    border: 1px solid #655237;
+    border-radius: .5rem;
+    color: var(--wijha-honey);
+    font-size: .8rem;
+}
+.assistant-new-chat:focus-visible { outline-color: var(--wijha-honey); }
+
+.assistant-room-icon {
+    display: grid;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    flex: none;
+    border-radius: .7rem;
+    background: var(--wijha-nav-green);
+    color: var(--wijha-honey);
+}
+
+.assistant-room-icon svg { inline-size: 1.25rem; block-size: 1.25rem; }
+
+.assistant-page .assistant-messages {
+    min-block-size: 12rem;
+    padding: var(--chat-space);
+    background: var(--ui-raised);
+}
+
+.assistant-page .assistant-message {
+    max-inline-size: min(100%, 41rem);
+    border-color: var(--ui-border);
+    border-radius: .85rem;
+    line-height: 1.65;
+}
+
+.assistant-page .assistant-message-user {
+    max-inline-size: min(88%, 36rem);
+    border-start-end-radius: .2rem;
+    border-color: color-mix(in srgb, var(--ui-action) 45%, var(--ui-border));
+    background: var(--ui-tint);
+}
+
+.assistant-reply {
+    display: flex;
+    align-items: start;
+    gap: clamp(.45rem, 1.5vw, .75rem);
+    min-inline-size: 0;
+}
+
+.assistant-reply > .assistant-room-icon {
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: 50%;
+}
+
+.assistant-page .assistant-reply .assistant-message {
+    min-inline-size: 0;
+    max-inline-size: 41rem;
+    border-start-start-radius: .2rem;
+}
+
+.assistant-page .assistant-message strong {
+    color: var(--ui-link);
+    font-size: .83rem;
+    font-weight: 700;
+}
+
+.assistant-page .assistant-message p {
+    margin: 0;
+    color: var(--ui-text);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.assistant-page .assistant-message p + p { margin-block-start: .65rem; }
+
+.assistant-page .assistant-composer {
+    margin: 0;
+    padding: .9rem var(--chat-space) 1rem;
+    border-block-start: 1px solid var(--ui-border);
+}
+
+.assistant-page .assistant-modes { gap: .4rem; }
+
+.assistant-page .assistant-modes label {
+    min-block-size: 2.5rem;
+    padding: .35rem .65rem;
+    border: 1px solid var(--ui-border);
+    border-radius: .6rem;
+    color: var(--ui-muted);
+    font-size: .84rem;
+}
+
+.assistant-page .assistant-modes label:has(input:checked) {
+    background: var(--ui-tint);
+    border-color: var(--ui-control-border);
+    color: var(--ui-text);
+    font-weight: 650;
+}
+
+.assistant-page .assistant-input {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: .5rem;
+    padding: .45rem;
+    border: 1px solid var(--ui-control-border);
+    border-radius: .75rem;
+    background: var(--ui-surface);
+}
+
+.assistant-page .assistant-input:focus-within {
+    outline: 2px solid var(--ui-link);
+    outline-offset: 2px;
+}
+
+.assistant-page .assistant-input textarea {
+    min-block-size: 3rem;
+    padding: .5rem;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+}
+
+.assistant-page .assistant-input button.button {
+    position: static;
+    border-radius: .55rem;
+    background: var(--ui-action);
+    color: var(--ui-on-action);
+}
+
+.assistant-page .assistant-input button.button:not(:disabled):hover {
+    background: var(--ui-hover);
+    color: var(--ui-on-action);
+}
+
+.assistant-page .assistant-composer small { display: block; font-size: .75rem; }
+
+.assistant-page .assistant-history li a[aria-current] {
+    background: var(--ui-tint);
+    color: var(--ui-text);
+}
+
+.assistant-page .assistant-chat { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 64rem) {
+    .assistant-page .assistant-chat:has(.assistant-history) {
+        grid-template-columns: minmax(13rem, 1fr) minmax(0, 3fr);
+    }
+}

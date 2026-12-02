@@ -18,7 +18,7 @@
         <button class="admin-menu-toggle" type="button" aria-expanded="false" aria-controls="airline-sidebar"><x-landing-icon name="menu" /> {{ __('Menu') }}</button>
         <aside class="admin-sidebar" id="airline-sidebar">
             <a class="admin-brand" href="{{ route('airline.dashboard') }}">
-                <img src="{{ asset('assets/yallateer-wordmark.png') }}" alt="Yalla Teer">
+                <x-site-wordmark />
                 <span>{{ __('Airline desk') }}</span>
             </a>
             <nav aria-label="{{ __('Airline administration') }}">

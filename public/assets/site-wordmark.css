@@ -1,0 +1,53 @@
+.site-wordmark {
+    --wordmark-size: 2rem;
+    position: relative;
+    display: inline-grid;
+    padding-block-start: .5rem;
+    color: var(--ui-text);
+    line-height: 1;
+}
+
+.site-wordmark-lettering {
+    display: grid;
+    justify-items: center;
+    gap: .2rem;
+}
+
+.site-wordmark-lettering [lang="en"] {
+    font-size: var(--wordmark-size);
+    font-weight: 750;
+    letter-spacing: -.06em;
+}
+
+.site-wordmark-lettering [lang="ar"] {
+    font-size: calc(var(--wordmark-size) * .43);
+    font-weight: 600;
+}
+
+.site-wordmark::before {
+    position: absolute;
+    inset: .12rem .05rem auto auto;
+    width: 58%;
+    height: .65rem;
+    border-block-start: 1.5px solid currentColor;
+    border-radius: 60% 75% 0 0;
+    rotate: -8deg;
+    content: "";
+}
+
+.site-wordmark::after {
+    position: absolute;
+    inset: .14rem .13rem auto auto;
+    width: .35rem;
+    aspect-ratio: 1;
+    border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
+    border-radius: 50%;
+    background: var(--wijha-honey);
+    content: "";
+}
+
+.admin-brand:has(.site-wordmark) {
+    flex-wrap: wrap;
+    column-gap: .65rem;
+    row-gap: .4rem;
+}

@@ -1,5 +1,14 @@
 import './bootstrap';
 
+for (const calendar of document.querySelectorAll('[data-search-calendar]')) {
+    const dateInput = calendar.closest('.search-date').querySelector('input[type="date"]');
+    if (typeof dateInput.showPicker !== 'function') continue;
+    calendar.hidden = false;
+    calendar.addEventListener('click', () => {
+        if (!dateInput.matches(':disabled')) dateInput.showPicker();
+    });
+}
+
 document.querySelectorAll('[data-dismiss-toast]').forEach((button) => {
     button.addEventListener('click', () => button.closest('.site-toast').remove());
 });
@@ -16,6 +25,9 @@ document.querySelectorAll('[data-assistant-composer]').forEach((form) => {
             section.open = active;
             section.querySelectorAll('input, select').forEach((field) => {
                 field.disabled = !active || (field === returnDate && trip.value !== 'round_trip');
+            });
+            section.querySelectorAll('[data-search-calendar]').forEach((calendar) => {
+                calendar.disabled = document.getElementById(calendar.getAttribute('aria-controls')).disabled;
             });
         }
     };
@@ -57,6 +69,9 @@ if (menu && navigation) {
     };
 
     menu.addEventListener('click', () => update(menu.getAttribute('aria-expanded') !== 'true'));
+    navigation.addEventListener('click', (event) => {
+        if (compact.matches && event.target.closest('a[href^="#"]')) update(false);
+    });
     menu.closest('.site-header').addEventListener('keydown', (event) => {
         if (event.key !== 'Escape' || menu.getAttribute('aria-expanded') !== 'true') return;
         update(false);
@@ -146,3 +161,18 @@ if (window.matchMedia('(max-width: 48rem)').matches) {
 }
 
 
+
+const homeAssistantShortcut = document.querySelector('.landing-home .assistant-shortcut');
+if (homeAssistantShortcut) {
+    const visibleControls = new Set();
+    const bookingVisibility = new IntersectionObserver((entries) => {
+        for (const { target, isIntersecting } of entries) {
+            if (isIntersecting) visibleControls.add(target);
+            else visibleControls.delete(target);
+        }
+        homeAssistantShortcut.hidden = visibleControls.size > 0;
+    });
+    document.querySelectorAll('.landing-home :is(.travel-tools, .assistant-entry)').forEach(control => {
+        bookingVisibility.observe(control);
+    });
+}

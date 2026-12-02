@@ -5,64 +5,29 @@
     <script src="{{ asset('assets/theme.js') }}"></script>
     <link rel="stylesheet" href="{{ asset('assets/theme-tokens.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/theme-switch.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/booking-backdrop.css') }}">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="{{ asset('assets/assistant-shortcut.css') }}">
-    <title>{{ __('Ticket') }} {{ $ticket->ticket_number }} · Yalla Teer</title>
-    <style id="ticket-styles">
-        * { box-sizing: border-box; }
-        body { margin: 0; padding: clamp(16px, 5vw, 56px); background: #17130e; color: #292017; font: 16px system-ui, sans-serif; }
+    <title>{{ __("Ticket") }} {{ $ticket->ticket_number }} &middot; {{ __('Wijha') }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('assets/wijha-mark.svg') }}">
+    @include('booking.ticket-styles')
+    <style>
+        body { margin: 0; padding: clamp(12px, 5vw, 56px); background: var(--ui-bg); color: var(--ui-text); font: 16px system-ui, sans-serif; }
         main { max-width: 940px; margin: auto; }
         nav { margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-        nav a { margin-inline-end: auto; }
-        nav a { color: #f5d48d; }
-        .ticket-action { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: #f5d48d; cursor: pointer; }
-        .ticket-action:hover { color: #fffaf0; }
+        nav a { margin-inline-end: auto; color: var(--ui-link); }
+        .ticket-action { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--ui-link); cursor: pointer; }
         .ticket-action:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 6px; }
-        button:disabled { opacity: .65; cursor: wait; }
-        .download-error { color: #f5d48d; margin-bottom: 16px; }
-        article { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); overflow: hidden; border: 1px solid #bfa06a; border-radius: 16px; background: #fffaf0; }
-        header { min-height: 88px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; padding: 16px 24px; background: #211911; color: #f5d48d; border-bottom: 3px solid #bfa06a; }
-        section { padding: 24px; }
-        h1, h2 { margin: 0; }
-        h1 { font-size: 1.35rem; }
-        h2 { font-size: 1.2rem; overflow-wrap: anywhere; }
-        p { margin: 6px 0; }
-        .route { font-size: clamp(1.65rem, 5vw, 2.6rem); font-weight: 800; }
-        .label { color: #67543c; font-size: .75rem; text-transform: uppercase; letter-spacing: .09em; }
-        .cabin { font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; }
-        .stub { min-width: 0; border-inline-start: 2px dashed #bfa06a; background: #f5ecdb; }
-        .stub header { font-size: .85rem; font-weight: 800; letter-spacing: .07em; }
-        .stub dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .ticket-id { margin-top: 20px; padding-top: 12px; border-top: 1px solid #dbc9a7; overflow-wrap: anywhere; }
-        dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr)); gap: 16px; margin-bottom: 0; }
-        dt { font-size: .85rem; }
-        dd { margin: 3px 0 0; font-weight: 700; overflow-wrap: anywhere; }
-        @media screen and (max-width: 640px) {
-            body { padding: 12px; }
-            nav { flex-wrap: wrap; }
-            article { grid-template-columns: 1fr; }
-            .stub { border-inline-start: 0; border-block-start: 2px dashed #bfa06a; }
-            header { min-height: auto; }
-        }
+        .ticket-action:disabled { opacity: .65; cursor: wait; }
+        .download-error { color: var(--ui-danger); margin-bottom: 16px; }
         @media print {
             body { background: white; padding: 0; }
-            nav, .download-error { display: none; }
-            article { break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+            nav, .download-error, .assistant-shortcut { display: none; }
         }
     </style>
-    <style media="screen">
-        body { background: var(--ui-bg); color: var(--ui-text); }
-        article { background: var(--ui-surface); border-color: var(--ui-border); border-radius: 8px; }
-        header { background: var(--ui-secondary); color: white; border-color: var(--ui-brand); }
-        .stub { background: var(--ui-raised); border-color: var(--ui-border); }
-        nav a,.ticket-action,.ticket-action:hover { color: var(--ui-link); }
-        .download-error { color: var(--ui-danger); }
-        .label { color: var(--ui-muted); }
-    </style>
 </head>
-<body>
+<body class="site-backdrop ticket-backdrop">
     @php($leg = $ticket->bookingFlight)
-    @php($flight = $leg->flight)
     <main>
         <nav aria-label="{{ __('Ticket actions') }}">
             <x-theme-switch />
@@ -79,42 +44,7 @@
             </button>
         </nav>
         <p id="download-error" class="download-error" role="alert" hidden>{{ __('Could not download the PDF. Please try again.') }}</p>
-        <article id="ticket" data-number="{{ $ticket->ticket_number }}">
-            <div>
-            <header>
-                <div><p class="cabin">{{ __('Yalla Teer') }} <span aria-hidden="true">✈</span></p><h1>{{ __('Electronic ticket') }}</h1></div>
-                <strong class="cabin">{{ $leg->flightClass->class }}</strong>
-            </header>
-            <section>
-                <p class="label">{{ __('Passenger') }}</p>
-                <h2>{{ $ticket->passenger->first_name }} {{ $ticket->passenger->last_name }}</h2>
-                <p class="route">{{ $flight->originAirport->code }} → {{ $flight->destinationAirport->code }}</p>
-                <dl>
-                    <div><dt>{{ __('Booking reference') }}</dt><dd>{{ $leg->booking->code }}</dd></div>
-                    <div><dt>{{ __('Flight') }}</dt><dd>{{ $flight->flight_number }} · {{ $flight->airline->name }}</dd></div>
-                    <div><dt>{{ __('Departure') }}</dt><dd>{{ $flight->departure_at->format('d M Y, H:i T') }}</dd></div>
-                    <div><dt>{{ __('Cabin') }}</dt><dd>{{ __(ucfirst($leg->flightClass->class)) }}</dd></div>
-                    <div><dt>{{ __('Seat') }}</dt><dd>{{ $ticket->seat?->seat_number ?? 'Unassigned' }}</dd></div>
-                </dl>
-                <p class="ticket-id">{{ __('Ticket number') }} <strong>{{ $ticket->ticket_number }}</strong></p>
-            </section>
-            </div>
-            <aside class="stub" aria-label="{{ __('Ticket stub') }}">
-                <header>YALLA TEER <span aria-hidden="true">✈</span></header>
-                <section>
-                    <p class="label">{{ __('Passenger') }}</p>
-                    <h2>{{ $ticket->passenger->first_name }} {{ $ticket->passenger->last_name }}</h2>
-                    <p>{{ $flight->originAirport->code }} → {{ $flight->destinationAirport->code }}</p>
-                    <dl>
-                        <div><dt>{{ __('Flight') }}</dt><dd>{{ $flight->flight_number }}</dd></div>
-                        <div><dt>{{ __('Seat') }}</dt><dd>{{ $ticket->seat?->seat_number ?? 'Unassigned' }}</dd></div>
-                        <div><dt>{{ __('Date') }}</dt><dd>{{ $flight->departure_at->format('d M') }}</dd></div>
-                        <div><dt>{{ __('Time') }}</dt><dd>{{ $flight->departure_at->format('H:i') }}</dd></div>
-                    </dl>
-                    <p class="ticket-id">{{ $ticket->ticket_number }}</p>
-                </section>
-            </aside>
-        </article>
+        @include('booking.ticket-card', ['bookingCode' => $leg->booking->code, 'standalone' => true])
     </main>
     @unless(request()->is('admin', 'admin/*', 'airline', 'airline/*'))
         <x-assistant-shortcut />
@@ -159,7 +89,7 @@
                 const markup = new XMLSerializer().serializeToString(ticket);
                 const styles = document.querySelector('#ticket-styles').textContent;
                 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
-                    <foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#292017;font:16px system-ui,sans-serif">
+                    <foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" dir="${document.documentElement.dir}" style="font:16px system-ui,sans-serif">
                     <style><![CDATA[${styles}]]></style>${markup}</div></foreignObject></svg>`;
                 const image = new Image();
                 image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
@@ -169,7 +99,7 @@
                 canvas.width = width * 2;
                 canvas.height = height * 2;
                 const context = canvas.getContext('2d');
-                context.fillStyle = '#fffaf0';
+                context.fillStyle = '#ffffff';
                 context.fillRect(0, 0, canvas.width, canvas.height);
                 context.drawImage(image, 0, 0, canvas.width, canvas.height);
                 const url = URL.createObjectURL(ticketPdf(canvas));

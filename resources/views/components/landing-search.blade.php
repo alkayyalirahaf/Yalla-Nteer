@@ -28,8 +28,13 @@
         <label class="field"><span>{{ __('From') }}</span><input name="from" list="route-airports" value="{{ old('from', request('from')) }}" placeholder="{{ __('Airport or city') }}" required></label>
         <button type="button" class="swap-airports" aria-label="{{ __('Swap departure and arrival airports') }}">⇄</button>
         <label class="field"><span>{{ __('To') }}</span><input name="to" list="route-airports" value="{{ old('to', request('to')) }}" placeholder="{{ __('Airport or city') }}" required></label>
-        <x-travel-field name="depart" :label="__('Departure')" :value="request('depart')" type="date" required />
-        <div class="return-date" @if($selectedTrip !== 'round-trip') hidden @endif><x-travel-field name="return" :label="__('Return')" :value="request('return')" type="date" :required="$selectedTrip === 'round-trip'" :disabled="$selectedTrip !== 'round-trip'" /></div>
+        @foreach(['depart' => 'Departure', 'return' => 'Return'] as $dateName => $dateLabel)
+        @php($isReturn = $dateName === 'return')
+        <div @class(['search-date', 'return-date' => $isReturn]) @if($isReturn && $selectedTrip !== 'round-trip') hidden @endif>
+            <x-travel-field :name="$dateName" :label="__($dateLabel)" :value="request($dateName)" type="date" :required="!$isReturn || $selectedTrip === 'round-trip'" :disabled="$isReturn && $selectedTrip !== 'round-trip'" />
+            <x-search-calendar :label="__($dateLabel)" />
+        </div>
+        @endforeach
     </fieldset>
     <fieldset data-multi-trip hidden disabled>
         <legend class="sr-only">{{ __('Multi-city') }}</legend>

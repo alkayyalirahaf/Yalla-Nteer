@@ -3,17 +3,33 @@
     right: max(1rem, env(safe-area-inset-right));
     bottom: max(1rem, env(safe-area-inset-bottom));
     z-index: 20;
-    display: block;
-    width: clamp(3.5rem, 6vw, 5rem);
-    line-height: 0;
+    display: grid;
+    place-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    border: 1px solid var(--wijha-honey);
     border-radius: 50%;
+    background: var(--wijha-charcoal);
+    color: var(--wijha-honey);
+    box-shadow: 0 4px 12px rgb(0 0 0 / .24);
 }
-.assistant-shortcut img { width: 100%; height: auto; }
-.assistant-shortcut:focus-visible { outline: 2px solid var(--ui-link); outline-offset: 3px; }
-@media (prefers-reduced-motion: no-preference) {
-    .assistant-shortcut { transition: transform .16s ease; }
-    .assistant-shortcut:hover { transform: translateY(-2px); }
-    .assistant-shortcut:active { transform: scale(.96); }
+
+.assistant-shortcut svg {
+    inline-size: 1.35rem;
+    block-size: 1.35rem;
+    pointer-events: none;
 }
+
+.assistant-shortcut:hover {
+    background: var(--wijha-nav-green);
+    text-decoration: none;
+}
+
+.assistant-shortcut:focus-visible {
+    outline: 2px solid var(--wijha-honey);
+    outline-offset: 3px;
+}
+
 @media print { .assistant-shortcut { display: none; } }
 
+.assistant-shortcut[hidden] { display: none; }
