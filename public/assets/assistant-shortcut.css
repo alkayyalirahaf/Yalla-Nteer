@@ -3,26 +3,26 @@
     right: max(1rem, env(safe-area-inset-right));
     bottom: max(1rem, env(safe-area-inset-bottom));
     z-index: 20;
-    display: grid;
-    place-items: center;
-    inline-size: 3rem;
-    block-size: 3rem;
-    border: 1px solid var(--wijha-honey);
-    border-radius: 50%;
-    background: var(--wijha-charcoal);
-    color: var(--wijha-honey);
-    box-shadow: 0 4px 12px rgb(0 0 0 / .24);
+    display: block;
+    inline-size: clamp(4.5rem, 10vw, 8rem);
+    line-height: 0;
+    border-radius: .5rem;
 }
 
-.assistant-shortcut svg {
-    inline-size: 1.35rem;
-    block-size: 1.35rem;
-    pointer-events: none;
+.assistant-shortcut img {
+    inline-size: 100%;
+    block-size: auto;
+    filter: drop-shadow(0 4px 8px #0009);
 }
 
-.assistant-shortcut:hover {
-    background: var(--wijha-nav-green);
-    text-decoration: none;
+@media (prefers-reduced-motion: no-preference) {
+    .assistant-shortcut img { animation: assistant-jet-float 3.6s ease-in-out infinite; }
+    .assistant-shortcut:is(:hover, :focus-visible) img { animation-play-state: paused; }
+}
+
+@keyframes assistant-jet-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
 }
 
 .assistant-shortcut:focus-visible {

@@ -16,7 +16,7 @@
         </label>
         <label class="passport-scan-consent">
             <input type="checkbox" data-passport-consent>
-            <span>{{ __('Send this photo to Google for a one-time scan.') }} <small>{{ __('Wijha does not keep it.') }}</small></span>
+            <span>{{ __('Scan this photo once. Wijha may send it to Google if needed.') }} <small>{{ __('Wijha does not keep it.') }}</small></span>
         </label>
         <button class="button secondary" type="button" data-passport-scan-button>{{ __('Scan passport') }}</button>
         <p role="status" aria-live="polite" data-passport-status></p>

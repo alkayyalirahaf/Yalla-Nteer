@@ -94,6 +94,9 @@ p { color: var(--muted); margin-block: .4rem .8rem; }
     :is(.landing-home, .auth-page) .site-header {
         background: color-mix(in srgb, var(--ui-surface) 84%, transparent);
     }
+    [data-theme="light"] .site-header {
+        background: color-mix(in srgb, var(--ui-surface) 96%, transparent);
+    }
     .site-header:has(.menu-toggle[aria-expanded="true"]) {
         background: var(--ui-surface);
     }

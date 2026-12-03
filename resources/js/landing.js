@@ -143,46 +143,29 @@ const destinationCarousel = document.querySelector('[data-destination-carousel]'
 
 if (destinationCarousel) {
     const track = destinationCarousel.querySelector('#featured-destinations');
-    const controls = destinationCarousel.querySelector('[data-destination-controls]');
-    const autoplay = controls.querySelector('[data-destination-autoplay]');
     const [firstSlide, secondSlide] = track.children;
-    let paused = false;
     let inView = false;
     let rotation;
 
-    const move = (direction) => {
+    const advanceSlide = () => {
         const step = Math.abs(secondSlide.getBoundingClientRect().left - firstSlide.getBoundingClientRect().left);
         const end = track.scrollWidth - track.clientWidth;
         const offset = Math.abs(track.scrollLeft);
-        const atEdge = direction > 0 ? offset >= end - 2 : offset <= 2;
-        const target = atEdge
-            ? (direction > 0 ? 0 : end)
-            : Math.max(0, Math.min(end, (Math.round(offset / step) + direction) * step));
+        const atEnd = offset >= end - 2;
+        const target = atEnd ? 0 : Math.min(end, (Math.round(offset / step) + 1) * step);
         const sign = getComputedStyle(track).direction === 'rtl' ? -1 : 1;
-        track.scrollTo({ left: target * sign, behavior: motion.matches || atEdge ? 'instant' : 'smooth' });
+        track.scrollTo({ left: target * sign, behavior: atEnd ? 'instant' : 'smooth' });
     };
 
     const updateRotation = () => {
         clearInterval(rotation);
-        autoplay.hidden = motion.matches;
-        if (!paused && !motion.matches && inView && !document.hidden) {
+        if (!motion.matches && inView && !document.hidden) {
             rotation = setInterval(() => {
-                if (!track.matches(':hover, :focus-within')) move(1);
+                if (!track.matches(':hover, :focus-within')) advanceSlide();
             }, 4500);
         }
     };
 
-    for (const [selector, direction] of [['[data-destination-previous]', -1], ['[data-destination-next]', 1]]) {
-        controls.querySelector(selector).addEventListener('click', () => {
-            move(direction);
-            updateRotation();
-        });
-    }
-    autoplay.addEventListener('click', () => {
-        paused = !paused;
-        autoplay.textContent = paused ? autoplay.dataset.resumeLabel : autoplay.dataset.pauseLabel;
-        updateRotation();
-    });
     const observer = new IntersectionObserver(([entry]) => {
         inView = entry.isIntersecting;
         updateRotation();
@@ -190,50 +173,27 @@ if (destinationCarousel) {
     observer.observe(track);
     document.addEventListener('visibilitychange', updateRotation);
     motion.addEventListener('change', updateRotation);
-    controls.hidden = false;
 }
 
 const heroVideo = document.querySelector('[data-hero-video]');
 
 if (heroVideo) {
-    const toggle = document.querySelector('[data-hero-video-toggle]');
-    let userPaused = false;
-
-    const play = () => {
-        if (!heroVideo.hasAttribute('src')) heroVideo.src = heroVideo.dataset.heroVideo;
-        return heroVideo.play().catch(() => {});
-    };
-
     const updatePlayback = () => {
         if (motion.matches) {
             heroVideo.pause();
             heroVideo.hidden = true;
-            toggle.hidden = true;
-        } else if (!userPaused) {
-            play();
-        } else if (heroVideo.readyState >= 2) {
-            heroVideo.hidden = false;
-            toggle.hidden = false;
+            return;
         }
+
+        if (!heroVideo.hasAttribute('src')) heroVideo.src = heroVideo.dataset.heroVideo;
+        heroVideo.play().catch(() => {});
     };
 
     heroVideo.addEventListener('playing', () => {
-        if (motion.matches) return;
-        heroVideo.hidden = false;
-        toggle.hidden = false;
-        toggle.textContent = toggle.dataset.pauseLabel;
-    });
-    heroVideo.addEventListener('pause', () => {
-        toggle.textContent = toggle.dataset.playLabel;
+        if (!motion.matches) heroVideo.hidden = false;
     });
     heroVideo.addEventListener('error', () => {
         heroVideo.hidden = true;
-        toggle.hidden = true;
-    });
-    toggle.addEventListener('click', () => {
-        userPaused = !heroVideo.paused;
-        if (userPaused) heroVideo.pause();
-        else play();
     });
     motion.addEventListener('change', updatePlayback);
     updatePlayback();

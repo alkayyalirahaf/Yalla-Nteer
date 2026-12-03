@@ -1,7 +1,5 @@
 {
-  "Play background video": "تشغيل فيديو الخلفية",
-  "Pause background video": "إيقاف فيديو الخلفية مؤقتًا",
-  "Sample fare from :fare JOD": "سعر توضيحي من :fare د.أ",
+  ":fare JOD": ":fare د.أ",
   "Previous destination": "الوجهة السابقة",
   "Next destination": "الوجهة التالية",
   "Pause slideshow": "إيقاف العرض مؤقتًا",
@@ -367,7 +365,7 @@
   "Upload your passport": "ارفع جواز سفرك",
   "Passport photo": "صورة جواز السفر",
   "JPEG, PNG or WebP · Max 5 MB": "JPEG أو PNG أو WebP · بحد أقصى ٥ ميغابايت",
-  "Send this photo to Google for a one-time scan.": "أرسل هذه الصورة إلى Google لقراءة البيانات مرة واحدة.",
+  "Scan this photo once. Wijha may send it to Google if needed.": "امسح هذه الصورة مرة واحدة. قد يرسلها وِجهة إلى Google عند الحاجة.",
   "Yalla Teer does not keep it.": "لا تحتفظ يلا طير بالصورة.",
   "Scan passport": "قراءة جواز السفر",
   "Check and correct the details against your passport.": "راجع البيانات وطابقها مع جواز سفرك.",

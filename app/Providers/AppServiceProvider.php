@@ -17,7 +17,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(PassportExtraction::class, GeminiPassportExtractor::class);
+        $this->app->bind(PassportExtraction::class, fn () => new GeminiPassportExtractor(useWindowsOcr: PHP_OS_FAMILY === 'Windows'));
     }
 
     /**

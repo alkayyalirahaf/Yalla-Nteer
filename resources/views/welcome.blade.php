@@ -22,7 +22,7 @@
 <section class="landing-hero" aria-labelledby="landing-title">
     <div class="landing-hero-image" aria-hidden="true">
         <img src="{{ asset('assets/landing/amman.webp') }}" width="610" height="430" alt="" fetchpriority="high">
-        <video id="wijha-hero-video" data-hero-video="{{ asset('assets/landing/wijha-hero.mp4') }}"
+        <video data-hero-video="{{ asset('assets/landing/wijha-hero.mp4') }}?v=2"
             muted loop playsinline preload="none" tabindex="-1" hidden></video>
     </div>
     <div class="landing-wrap hero-copy">
@@ -30,17 +30,13 @@
         <p>{{ __('Search flights and compare fares, or plan your trip with our AI assistant.') }}</p>
         <div class="actions">
             <a class="button" href="#flight-search">{{ __('Explore Flights') }} <span aria-hidden="true">↗</span></a>
-            <button class="hero-video-toggle" type="button" data-hero-video-toggle hidden
-                aria-controls="wijha-hero-video" data-play-label="{{ __('Play background video') }}"
-                data-pause-label="{{ __('Pause background video') }}">{{ __('Pause background video') }}</button>
         </div>
     </div>
     <div class="landing-wrap reservation-tools"><x-landing-travel-tools /></div>
 </section>
 <div class="landing-wrap assistant-entry">
-    <a href="{{ route('my.assistant') }}">
-        <x-landing-icon name="AI Conversations" />
-        {{ __('Plan your trip with Wijha Assistant') }}
+    <a href="{{ route('my.assistant') }}" aria-label="{{ __('Plan your trip with Wijha Assistant') }}">
+        <x-assistant-jet />
     </a>
 </div>
 
@@ -65,17 +61,11 @@
                 <a class="destination-slide" href="{{ route('destinations') }}#destination-{{ strtolower($country) }}">
                     <img src="{{ asset('assets/landing/' . $photo) }}" alt="" width="640" height="425" loading="lazy" decoding="async">
                     <span class="destination-slide-copy">
-                        <strong>{{ __($city) }}</strong>
-                        <span class="destination-slide-fare">{{ __('Sample fare from :fare JOD', ['fare' => $fare]) }}</span>
+                        <span class="destination-slide-name">{{ __($city) }}</span>
+                        <span class="destination-slide-fare">{{ __(':fare JOD', ['fare' => $fare]) }}</span>
                     </span>
                 </a>
             @endforeach
-        </div>
-        <div class="landing-wrap destination-carousel-controls" data-destination-controls hidden>
-            <button type="button" data-destination-previous aria-controls="featured-destinations" aria-label="{{ __('Previous destination') }}"><span aria-hidden="true">&larr;</span></button>
-            <button type="button" data-destination-next aria-controls="featured-destinations" aria-label="{{ __('Next destination') }}"><span aria-hidden="true">&rarr;</span></button>
-            <button type="button" data-destination-autoplay aria-controls="featured-destinations"
-                data-resume-label="{{ __('Resume slideshow') }}" data-pause-label="{{ __('Pause slideshow') }}">{{ __('Pause slideshow') }}</button>
         </div>
     </section>
 

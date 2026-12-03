@@ -25,7 +25,7 @@
     </details>
     <section class="panel assistant-room" aria-labelledby="assistant-title">
         <header class="assistant-room-header">
-            <span class="assistant-room-icon"><x-landing-icon name="AI Conversations" /></span>
+            <x-assistant-jet class="assistant-room-icon" />
             <div class="assistant-room-identity">
                 <h1 id="assistant-title">{{ __('Wijha AI') }}</h1>
                 <p>{{ __('Travel assistant') }}</p>
@@ -40,7 +40,7 @@
                 </div>
             @endisset
             <div class="assistant-reply">
-                <span class="assistant-room-icon"><x-landing-icon name="AI Conversations" /></span>
+                <x-assistant-jet class="assistant-room-icon" />
                 <div class="assistant-message">
                     <strong>{{ __('Wijha AI') }}</strong>
                     @isset($transcript)

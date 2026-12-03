@@ -5,7 +5,9 @@
 
 body.site-backdrop:not(.landing-home) {
     isolation: isolate;
-    --site-backdrop-scrim: linear-gradient(105deg, #F8F5EDF5 14%, #F8F5EDEB 61%, #F8F5EDBD);
+    --site-backdrop-scrim: linear-gradient(105deg, var(--ui-bg) 14%,
+        color-mix(in srgb, var(--ui-bg) 94%, transparent) 61%,
+        color-mix(in srgb, var(--ui-bg) 80%, transparent));
 }
 
 [data-theme="dark"] body.site-backdrop:not(.landing-home) {

@@ -76,41 +76,16 @@
 }
 [dir=rtl] .landing-hero-image::after { transform: scaleX(-1); }
 .hero-copy { padding-block-start: clamp(2rem, 6vw, 5.25rem); }
-.hero-video-toggle {
-    min-block-size: 2.75rem;
-    padding-inline: .7rem;
-    border: 1px solid var(--wijha-ivory);
-    border-radius: .4rem;
-    color: var(--wijha-ivory);
-    background: color-mix(in srgb, var(--wijha-charcoal) 75%, transparent);
-    font-size: .8rem;
-    cursor: pointer;
-}
-.hero-video-toggle:is(:hover, :focus-visible) { color: var(--wijha-honey); }
 .reservation-tools { color: var(--ui-text); }
 .assistant-entry {
     display: flex;
     justify-content: end;
     padding-block-start: .65rem;
 }
-.assistant-entry a {
-    display: inline-flex;
-    align-items: center;
-    gap: .45rem;
-    min-block-size: 2.75rem;
-    color: var(--ui-link);
-    font-size: .9rem;
-    font-weight: 650;
-}
-.assistant-entry svg {
-    box-sizing: content-box;
-    inline-size: 1rem;
-    block-size: 1rem;
-    padding: .35rem;
-    border-radius: 50%;
-    color: var(--wijha-honey);
-    background: var(--wijha-nav-green);
-    flex: none;
+.assistant-entry img {
+    display: block;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
 }
 .landing h1,.landing h2 {font:400 clamp(2.55rem,6.1vw,6rem)/.99 var(--site-font);letter-spacing:-.056em;text-wrap:balance}
 .landing h1 {max-inline-size:13ch}
@@ -266,13 +241,13 @@
 .seat-grid {display:grid;grid-template-columns:repeat(var(--seat-columns),minmax(0,2.2rem));grid-template-columns:repeat(calc(var(--seat-columns) / 2),minmax(0,2.2rem)) 1.25rem repeat(calc(var(--seat-columns) / 2),minmax(0,2.2rem));justify-content:center;gap:.4rem;margin:1.5rem auto}
 .seat {aspect-ratio:1;border:1px solid var(--ui-border);border-radius:.4rem .4rem .23rem .23rem;box-shadow:inset 0 -.33rem #81725556;background:var(--ui-raised)}
 .cabin-preview .seat {display:grid;place-items:center;font-size:.7rem;color:var(--text);cursor:pointer}
-.cabin-preview input:checked + .seat {background:var(--gold);border-color:var(--highlight);color:var(--ui-on-action);box-shadow:none}
+.cabin-preview input:checked + .seat {background:var(--ui-action);border-color:var(--highlight);color:var(--ui-on-action);box-shadow:none}
 .cabin-preview input:disabled + .seat {opacity:.4;cursor:not-allowed;box-shadow:none}
 .cabin-preview label:hover input:not(:disabled) + .seat {border-color:var(--gold)}
 .preview-seat-legend {display:flex;flex-wrap:wrap;gap:.65rem 1rem;justify-content:center;margin-block-end:1rem;font-size:.8rem;color:var(--muted)}
 .preview-seat-legend li {display:flex;align-items:center;gap:.35rem}
 .preview-seat-legend li::before {content:'';inline-size:.75rem;block-size:.75rem;border-radius:.2rem;border:1px solid var(--ui-border);background:var(--ui-raised)}
-.preview-seat-legend li:nth-child(2)::before {background:var(--gold);border-color:var(--gold)}
+.preview-seat-legend li:nth-child(2)::before {background:var(--ui-action);border-color:var(--gold)}
 .preview-seat-legend li:nth-child(3)::before {opacity:.4}
 .seat-aisle {align-self:center;text-align:center;color:var(--muted);font-size:.75rem}
 .landing [data-reveal] {scroll-margin-block-start:1rem}
@@ -318,46 +293,30 @@
     color: var(--wijha-ivory);
     scroll-snap-align: start;
 }
-.destination-slide:focus-visible { outline-color: var(--wijha-honey); outline-offset: -4px; }
+.destination-slide:is(:hover, :focus-visible) {
+    outline: 2px solid var(--wijha-honey);
+    outline-offset: -2px;
+}
 .destination-slide img, .destination-slide::after { position: absolute; inset: 0; width: 100%; height: 100%; }
 .destination-slide img { z-index: -2; object-fit: cover; }
-.destination-slide::after { z-index: -1; background: linear-gradient(0deg, #161616EB, transparent 75%); content: ''; }
+.destination-slide::after { z-index: -1; background: linear-gradient(0deg, #161616EB, transparent 62%); content: ''; }
 .destination-slide-copy {
     display: grid;
-    justify-items: start;
-    gap: .4rem;
+    gap: .25rem;
     padding: 1rem 1.2rem;
-    color: inherit;
-    text-shadow: 0 1px 6px #0008;
+    text-shadow: 0 1px 6px #000;
 }
-.destination-slide-copy strong {font-size:clamp(1.25rem,3vw,2.4rem);line-height:1.15}
+.destination-slide-name {
+    font-size: clamp(1.25rem, 3vw, 2rem);
+    font-weight: 600;
+    line-height: 1.2;
+}
+.destination-slide-name:lang(en) { font-family: "Cormorant", Georgia, serif; }
 .destination-slide-fare {
-    padding: .3rem .6rem;
-    border-radius: .35rem;
-    background: var(--wijha-charcoal);
     color: var(--wijha-honey);
     font-size: .82rem;
     font-weight: 600;
 }
-.destination-carousel-controls:not([hidden]) {
-    display: flex;
-    justify-content: end;
-    align-items: center;
-    gap: .4rem;
-    margin-block-start: .65rem;
-}
-.destination-carousel-controls button {
-    min-inline-size: 2.75rem;
-    min-block-size: 2.75rem;
-    padding-inline: .65rem;
-    border: 1px solid var(--ui-border);
-    border-radius: .45rem;
-    background: var(--ui-surface);
-    color: var(--ui-link);
-    cursor: pointer;
-}
-.destination-carousel-controls button:hover { background: var(--ui-tint); }
-[dir="rtl"] .destination-carousel-controls span { display: inline-block; transform: scaleX(-1); }
 @media(max-width:64rem) {
     .featured-destinations { grid-auto-columns: calc((100% - 1rem) / 2); }
 }
@@ -404,8 +363,21 @@
 :root[data-theme="light"] .landing .travel-tools {
     background: var(--ui-surface);
     backdrop-filter: none;
-    --highlight: var(--ui-link);
+    box-shadow: 0 1rem 2.5rem rgb(54 38 19 / .16);
 }
 :root[data-theme="light"] .travel-tools-tabs { background: var(--ui-bg); border-radius: inherit; }
+:root[data-theme="light"] .travel-tools-tabs button[aria-selected="true"] { border-color: var(--ui-control-border); }
 :root[data-theme="light"] .travel-tools .landing-search.panel { background: transparent; border: 0; }
 :root[data-theme="light"] .travel-tools .trip-options { background: transparent; padding: 0; }
+
+:root[data-theme="light"] .landing-hero-image::after {
+    background: linear-gradient(0deg, var(--ui-bg), transparent 22%),
+                linear-gradient(90deg, #161616E8, #161616BD 33%, #16161626 69%, transparent);
+}
+
+@media (max-width: 48rem) {
+    :root[data-theme="light"] .landing-hero-image::after {
+        background: linear-gradient(0deg, var(--ui-bg), transparent 16%),
+                    linear-gradient(180deg, #161616BD, #16161699 60%, #16161626);
+    }
+}
