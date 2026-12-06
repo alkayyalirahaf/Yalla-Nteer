@@ -1,0 +1,37 @@
+.booking-backdrop {
+    position: relative;
+    isolation: isolate;
+}
+
+body.site-backdrop:not(.landing-home) {
+    isolation: isolate;
+    --site-backdrop-scrim: linear-gradient(105deg, var(--ui-bg) 14%,
+        color-mix(in srgb, var(--ui-bg) 94%, transparent) 61%,
+        color-mix(in srgb, var(--ui-bg) 80%, transparent));
+}
+
+[data-theme="dark"] body.site-backdrop:not(.landing-home) {
+    --site-backdrop-scrim: linear-gradient(105deg, #161616FA 14%, #161616E0 61%, #1616168C);
+}
+
+.site-backdrop:not(.landing-home)::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        var(--site-backdrop-scrim),
+        url('landing/wijha-dusk-jet.png') 86% 68% / cover no-repeat,
+        var(--ui-bg);
+}
+
+[dir="rtl"] .site-backdrop:not(.landing-home)::before { transform: scaleX(-1); }
+
+.booking-backdrop .admin-frame { background-color: transparent; }
+
+.ticket-backdrop { min-height: 100vh; }
+
+@media print {
+    .site-backdrop:not(.landing-home)::before { display: none; }
+}

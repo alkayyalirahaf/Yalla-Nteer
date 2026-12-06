@@ -5,12 +5,21 @@
 
 .preference-pair { border:0; background:transparent; gap:4px; padding:0; flex-shrink:0; align-items:center; }
 .preference-pair form { margin:0; }
-.preference-pair .preference-toggle,.admin-topbar-actions .preference-pair .preference-toggle { display:inline-flex; align-items:center; justify-content:center; width:auto; min-height:36px; gap:5px; padding:0 7px; background:var(--ui-surface); color:var(--ui-text); border:1px solid var(--ui-border); border-radius:20px; font:600 12px/1 system-ui,sans-serif; }
-.toggle-track { display:flex; align-items:center; width:23px; height:14px; border-radius:9px; background:var(--ui-muted); padding:2px; box-sizing:border-box; }
-.toggle-track > span { width:10px; height:10px; border-radius:50%; background:white; }
-[aria-checked=true] .toggle-track { background:var(--ui-action); justify-content:flex-end; }
+.preference-pair .preference-toggle,.admin-topbar-actions .preference-pair .preference-toggle {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    color: var(--ui-link);
+    background: transparent;
+    border: 0;
+    border-radius: .5rem;
+}
+.preference-pair .preference-toggle:hover,
+.site-header .menu-toggle:hover { background: var(--ui-tint); }
+.site-header .menu-toggle { border: 0; }
 .preference-pair .theme-moon,[data-theme=dark] .preference-pair .theme-sun { display:none; }
 [data-theme=dark] .preference-pair .theme-moon { display:inline; }
-.preference-pair .system-theme { width:24px; }
-.preference-pair svg { width:15px; height:15px; }
+.preference-pair svg { width:20px; height:20px; }
 @media(max-width:380px){ .site-header .brand img { inline-size:6rem; } .site-header .bar { gap:4px; } }

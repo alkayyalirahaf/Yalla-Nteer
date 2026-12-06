@@ -1,12 +1,16 @@
 @extends('layouts.app')
 
 @section('title', __('Travel assistant'))
+@section('body-class', 'assistant-page')
+
+@push('framework-styles')
+    <link rel="stylesheet" href="{{ asset('assets/assistant-page.css') }}">
+@endpush
 
 @section('content')
 <div class="assistant-chat">
     <details class="panel assistant-history">
         <summary>{{ __('Conversation history') }}</summary>
-        <a class="button secondary" href="{{ route('my.assistant') }}">{{ __('+ New conversation') }}</a>
         <ul>
             @forelse($conversations as $entry)
                 <li><a href="{{ route('my.assistant.show', $entry->id) }}" @if(($activeConversation->id ?? null) === $entry->id) aria-current="page" @endif>
@@ -21,29 +25,35 @@
     </details>
     <section class="panel assistant-room" aria-labelledby="assistant-title">
         <header class="assistant-room-header">
-            @if(is_file(public_path('assets/landing/assistant-jet.png')))
-                <img src="{{ asset('assets/landing/assistant-jet.png') }}" width="72" height="56" alt="">
-            @endif
-            <h1 id="assistant-title">{{ __('Travel assistant') }}</h1>
+            <x-assistant-jet class="assistant-room-icon" />
+            <div class="assistant-room-identity">
+                <h1 id="assistant-title">{{ __('Wijha AI') }}</h1>
+                <p>{{ __('Travel assistant') }}</p>
+            </div>
+            <a class="assistant-new-chat" href="{{ route('my.assistant') }}">{{ __('+ New conversation') }}</a>
         </header>
         <div class="assistant-messages">
             @isset($transcript)
                 <div class="assistant-message assistant-message-user">
                     <strong>{{ __('You') }}</strong>
-                    <div dir="auto">{{ $transcript['message'] }}</div>
+                    <p dir="auto">{{ $transcript['message'] }}</p>
                 </div>
+            @endisset
+            <div class="assistant-reply">
+                <x-assistant-jet class="assistant-room-icon" />
                 <div class="assistant-message">
-                    <strong>{{ __('Yalla Teer') }}</strong>
+                    <strong>{{ __('Wijha AI') }}</strong>
+                    @isset($transcript)
                     @foreach((array) $transcript['tips'] as $tip)
-                        <div dir="auto">{{ $tip }}</div>
+                        <p dir="auto">{{ $tip }}</p>
                     @endforeach
+                    @else
+                        <p>{{ __('Hi! Ask me for travel tips, help finding flights, or a comparison.') }}</p>
+                    @endisset
                 </div>
+            </div>
+            @isset($transcript)
                 @include('customer.assistant.show')
-            @else
-                <div class="assistant-message">
-                    <strong>{{ __('Yalla Teer') }}</strong>
-                    <div>{{ __('Hi! Ask me for travel tips, help finding flights, or a comparison.') }}</div>
-                </div>
             @endisset
         </div>
     @unless($available)
@@ -60,10 +70,17 @@
             <details class="assistant-options" data-assistant-options="find"><summary>{{ __('Flight search filters') }}</summary>
                 @include('flights.filters', ['optionalFilters' => true])
             </details>
-            <details class="assistant-options" data-assistant-options="compare"><summary>{{ __('Flight IDs for comparison') }}</summary>
+            <details class="assistant-options" data-assistant-options="compare" @if(old('mode') === 'compare') open @endif><summary>{{ __('Select flights to compare') }}</summary>
                 @foreach([0, 1, 2] as $index)
                     <label class="form-label" for="flight-{{ $index }}">{{ __('Flight') }} {{ $index + 1 }} @if($index === 2)(optional)@endif</label>
-                    <input class="input-control mb-2" type="number" min="1" id="flight-{{ $index }}" name="flights[]" value="{{ old('flights.'.$index) }}">
+                    <select class="input-control mb-2" id="flight-{{ $index }}" name="flights[]">
+                        <option value="">{{ __('Select a flight') }}</option>
+                        @foreach($comparisonFlights ?? [] as $flight)
+                            <option value="{{ $flight->id }}" @selected((string) old('flights.'.$index) === (string) $flight->id)>
+                                {{ $flight->flight_number }} · {{ $flight->airline->name }} · {{ $flight->originAirport->code }} → {{ $flight->destinationAirport->code }} · {{ $flight->departure_at->format('d M, H:i') }}
+                            </option>
+                        @endforeach
+                    </select>
                 @endforeach
             </details>
             <div class="assistant-input">

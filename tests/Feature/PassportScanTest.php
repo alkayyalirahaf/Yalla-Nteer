@@ -78,6 +78,28 @@ class PassportScanTest extends TestCase
         }
     }
 
+    public function test_gemini_retries_a_temporary_service_error(): void
+    {
+        $imagePath = $this->createTestImage();
+        $extracted = [
+            'fields' => ['first_name' => 'JANE'],
+            'confidence' => ['first_name' => 0.95],
+        ];
+        Http::fakeSequence('generativelanguage.googleapis.com/*')
+            ->pushStatus(503)
+            ->push(['candidates' => [['content' => ['parts' => [['text' => json_encode($extracted, JSON_THROW_ON_ERROR)]]]]]]);
+
+        try {
+            $result = (new GeminiPassportExtractor)->extract($imagePath, 42);
+
+            $this->assertTrue($result['available']);
+            $this->assertSame('JANE', $result['fields']['first_name']);
+            Http::assertSentCount(2);
+        } finally {
+            @unlink($imagePath);
+        }
+    }
+
     public function test_unreadable_or_ambiguous_fields_are_returned_as_null(): void
     {
         $imagePath = $this->createTestImage();

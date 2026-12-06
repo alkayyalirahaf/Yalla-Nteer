@@ -5,11 +5,16 @@ namespace App\Services;
 use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Symfony\Component\Process\Process;
 use Throwable;
 
 class GeminiPassportExtractor implements PassportExtraction
 {
+    public function __construct(private bool $useWindowsOcr = false) {}
+
     private const FIELDS = [
         'first_name',
         'last_name',
@@ -91,6 +96,10 @@ class GeminiPassportExtractor implements PassportExtraction
             throw $this->unreadable();
         }
 
+        if ($this->useWindowsOcr && ($local = $this->extractWithWindowsOcr($privateFilePath)) !== null) {
+            return $local;
+        }
+
         $image = @file_get_contents($privateFilePath);
         if (! is_string($image) || $image === '') {
             throw $this->unavailable();
@@ -122,16 +131,21 @@ class GeminiPassportExtractor implements PassportExtraction
         try {
             $response = Http::withHeaders(['x-goog-api-key' => $apiKey])
                 ->acceptJson()
-                ->connectTimeout(5)
-                ->timeout(20)
+                ->connectTimeout(12)
+                ->timeout(45)
+                ->retry(2, 750, fn (Throwable $error): bool => $error instanceof RequestException
+                    && in_array($error->response->status(), [502, 503, 504], true), throw: false)
                 ->post('https://generativelanguage.googleapis.com/v1beta/models/'.$model.':generateContent', $payload);
         } catch (ConnectionException $exception) {
+            preg_match('/cURL error (\d+)/', $exception->getMessage(), $curlError);
+            Log::warning('Gemini passport scan connection failed.', ['curl_code' => $curlError[1] ?? null]);
             throw $this->unavailable($exception);
         } catch (Throwable $exception) {
             throw $this->unavailable($exception);
         }
 
         if (! $response->successful()) {
+            Log::warning('Gemini rejected the passport scan request.', ['status' => $response->status()]);
             throw $this->unavailable();
         }
 
@@ -189,6 +203,106 @@ class GeminiPassportExtractor implements PassportExtraction
             'confidence' => $confidence,
             'warnings' => array_values(array_unique($warnings)),
         ];
+    }
+
+    private function extractWithWindowsOcr(string $privateFilePath): ?array
+    {
+        $scriptPath = base_path('scripts/read-passport-ocr.ps1');
+        $script = is_readable($scriptPath) ? file_get_contents($scriptPath) : false;
+        if ($script === false) {
+            return null;
+        }
+
+        $command = '& {'.$script.'} -ImagePath $env:WIJHA_PASSPORT_OCR_IMAGE';
+        $process = new Process([
+            'powershell.exe', '-NoProfile', '-NonInteractive', '-EncodedCommand',
+            base64_encode(mb_convert_encoding($command, 'UTF-16LE', 'UTF-8')),
+        ], env: ['WIJHA_PASSPORT_OCR_IMAGE' => $privateFilePath], timeout: 7);
+
+        try {
+            if ($process->run() !== 0) {
+                return null;
+            }
+        } catch (Throwable) {
+            return null;
+        }
+
+        $nameLine = '';
+        foreach (preg_split('/\R/', $process->getOutput()) as $text) {
+            $line = strtoupper(preg_replace('/\s+/', '', $text));
+            if (str_starts_with($line, 'P<')) {
+                $nameLine = $line;
+            }
+
+            if (! preg_match('/^[A-Z0-9<]{9}[A-Z0-9][A-Z<]{3}[A-Z0-9]{7}[MF<][A-Z0-9]{7}[A-Z0-9<]{0,16}$/D', $line)) {
+                continue;
+            }
+
+            $number = substr($line, 0, 9);
+            $numberCheck = $this->ocrDigits($line[9]);
+            $birth = $this->checkedMrzDate(substr($line, 13, 7), birth: true);
+            $expiry = $this->checkedMrzDate(substr($line, 21, 7), birth: false);
+            $numberValid = ctype_digit($numberCheck) && $this->mrzCheckDigit($number) === (int) $numberCheck;
+            if ((int) $numberValid + (int) ($birth !== null) + (int) ($expiry !== null) < 2) {
+                continue;
+            }
+
+            $values = [
+                'passport_number' => $numberValid ? rtrim($number, '<') : null,
+                'date_of_birth' => $birth,
+                'passport_expiry' => $expiry,
+                'nationality' => substr($line, 10, 3),
+                'gender' => $line[20],
+            ];
+            if (preg_match('/^P<([A-Z<]{3})([A-Z]+(?:<[A-Z]+)*)<<([A-Z]+(?:<[A-Z]+)*)/', $nameLine, $names)) {
+                $values['passport_country'] = $names[1];
+                $values['last_name'] = str_replace('<', ' ', $names[2]);
+                $values['first_name'] = str_replace('<', ' ', $names[3]);
+            }
+
+            $fields = [];
+            $confidence = [];
+            foreach (self::FIELDS as $field) {
+                $fields[$field] = $this->normalizeField($field, $values[$field] ?? null);
+                $confidence[$field] = $fields[$field] === null ? 0.0 : 0.8;
+            }
+
+            return [
+                'available' => true,
+                'fields' => $fields,
+                'confidence' => $confidence,
+                'warnings' => ['Check the suggested values against the passport and fill in any missing details.'],
+            ];
+        }
+
+        return null;
+    }
+
+    private function ocrDigits(string $value): string
+    {
+        return strtr($value, ['O' => '0', 'I' => '1', 'L' => '1', 'Z' => '2', 'S' => '5', 'B' => '8']);
+    }
+
+    private function checkedMrzDate(string $value, bool $birth): ?string
+    {
+        $digits = $this->ocrDigits($value);
+        if (! ctype_digit($digits) || $this->mrzCheckDigit(substr($digits, 0, 6)) !== (int) $digits[6]) {
+            return null;
+        }
+
+        $today = new DateTimeImmutable('today', new DateTimeZone('UTC'));
+        $year = (int) $today->format('Y');
+        $dateYear = $year - ($year % 100) + (int) substr($digits, 0, 2);
+        $monthDay = substr($digits, 2, 2).'-'.substr($digits, 4, 2);
+        if ($birth && sprintf('%04d-%s', $dateYear, $monthDay) >= $today->format('Y-m-d')) {
+            $dateYear -= 100;
+        } elseif (! $birth && $dateYear > $year + 50) {
+            $dateYear -= 100;
+        } elseif (! $birth && $dateYear < $year - 50) {
+            $dateYear += 100;
+        }
+
+        return $this->normalizeDate(sprintf('%04d-%s', $dateYear, $monthDay), $birth);
     }
 
     private function prompt(): string

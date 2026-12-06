@@ -32,7 +32,10 @@
     @foreach(['depart' => 'Departure date', 'return' => 'Return date (round trip only)'] as $name => $label)
         <div class="col-md-4">
             <label class="form-label" for="{{ $name }}">{{ __($label) }}</label>
-            <input class="input-control" type="date" id="{{ $name }}" name="{{ $name }}" min="{{ now('Asia/Amman')->toDateString() }}" value="{{ old($name, $filters[$name] ?? '') }}" @required($name === 'depart' && empty($optionalFilters))>
+            <div class="search-date">
+                <input class="input-control" type="date" id="{{ $name }}" name="{{ $name }}" min="{{ now('Asia/Amman')->toDateString() }}" value="{{ old($name, $filters[$name] ?? '') }}" @required($name === 'depart' && empty($optionalFilters))>
+                <x-search-calendar :label="__($label)" aria-controls="{{ $name }}" />
+            </div>
         </div>
     @endforeach
     <div class="col-md-3">

@@ -7,7 +7,7 @@
     <h1>{{ __($title) }}</h1>
     @switch($page)
         @case('about')
-            <article class="panel"><h2>{{ __('Our mission') }}</h2><p>{{ __('Yalla Teer brings flight search, fare comparison, and destination information together so travelers can make informed choices.') }}</p><h2>{{ __('Our team') }}</h2><p>{{ __('Our team builds tools for travelers, airline partners, and platform staff.') }}</p></article>
+            <article class="panel"><h2>{{ __('Our mission') }}</h2><p>{{ __('Wijha brings flight search, fare comparison, and destination information together so travelers can make informed choices.') }}</p><h2>{{ __('Our team') }}</h2><p>{{ __('Our team builds tools for travelers, airline partners, and platform staff.') }}</p></article>
             @break
         @case('faq')
 @foreach([

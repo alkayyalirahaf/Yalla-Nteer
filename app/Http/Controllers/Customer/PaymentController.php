@@ -9,6 +9,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Stripe\Exception\ApiConnectionException;
 use Stripe\Exception\ApiErrorException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
@@ -80,8 +81,12 @@ class PaymentController
                 'exception' => $exception,
             ]);
 
+            $message = $exception instanceof ApiConnectionException
+                ? 'We could not connect to Stripe. Your booking is still pending. Please try again shortly.'
+                : 'We could not start Stripe Checkout. Please try again.';
+
             return redirect()->route('book.payment', ['booking_id' => $booking->getKey()])
-                ->with('status', 'We could not start Stripe Checkout. Please try again.');
+                ->with('status', $message);
         }
 
         if ($session === null) {

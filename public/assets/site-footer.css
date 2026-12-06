@@ -1,0 +1,99 @@
+.site-footer {
+    --footer-rule: var(--ui-border);
+    background: var(--ui-bg);
+    color: var(--ui-text);
+    border-color: var(--footer-rule);
+    border-block-start-color: color-mix(in srgb, var(--ui-bar-accent) 55%, var(--footer-rule));
+}
+
+.site-footer__inner {
+    padding-block: clamp(1.25rem, 2.5vw, 1.75rem) .85rem;
+}
+
+.site-footer__main {
+    display: grid;
+    grid-template-columns: minmax(6rem, 1fr) repeat(2, minmax(0, auto));
+    align-items: start;
+    gap: .9rem clamp(1.5rem, 6vw, 5rem);
+}
+
+.site-footer__main .brand { justify-self: start; }
+.site-footer .site-wordmark { --wordmark-size: 1.85rem; }
+
+.site-footer nav h2,
+.landing .site-footer h2:lang(en) {
+    margin: 0 0 .35rem;
+    color: var(--ui-bar-accent);
+    font: 650 .85rem/1.4 var(--site-font);
+    letter-spacing: normal;
+}
+
+.site-footer ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.site-footer__links,
+.site-footer__inline-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .2rem 1rem;
+}
+
+.site-footer__links { font-size: .875rem; }
+
+.site-footer nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 1.75rem;
+    color: var(--ui-muted);
+    text-decoration: none;
+}
+
+.site-footer nav a:hover,
+.site-footer nav a:focus-visible {
+    color: var(--ui-link);
+    text-decoration: underline;
+}
+
+.site-footer nav .site-footer__contact {
+    padding-inline: .65rem;
+    border: 1px solid color-mix(in srgb, var(--ui-bar-accent) 40%, var(--footer-rule));
+    border-radius: .35rem;
+    background: var(--ui-tint);
+    color: var(--ui-bar-accent);
+    font-weight: 600;
+}
+
+.site-footer nav .site-footer__contact:hover {
+    border-color: var(--ui-bar-accent);
+    text-decoration: none;
+}
+
+.site-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .4rem 1rem;
+    margin-block-start: .95rem;
+    padding-block-start: .55rem;
+    border-block-start: 1px solid var(--footer-rule);
+    color: var(--ui-muted);
+    font-size: .8rem;
+}
+
+@media (max-width: 70rem) {
+    .site-footer__bottom { padding-right: 3.5rem; }
+}
+
+@media (max-width: 42rem) {
+    .site-footer__main {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .85rem 1rem;
+    }
+    .site-footer__main .brand { grid-column: 1 / -1; }
+    .site-footer nav a { min-block-size: 2rem; }
+}

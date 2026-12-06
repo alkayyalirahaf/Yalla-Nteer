@@ -4,16 +4,32 @@
     bottom: max(1rem, env(safe-area-inset-bottom));
     z-index: 20;
     display: block;
-    width: clamp(3.5rem, 6vw, 5rem);
+    inline-size: clamp(4.5rem, 10vw, 8rem);
     line-height: 0;
-    border-radius: 50%;
+    border-radius: .5rem;
 }
-.assistant-shortcut img { width: 100%; height: auto; }
-.assistant-shortcut:focus-visible { outline: 2px solid var(--ui-link); outline-offset: 3px; }
+
+.assistant-shortcut img {
+    inline-size: 100%;
+    block-size: auto;
+    filter: drop-shadow(0 4px 8px #0009);
+}
+
 @media (prefers-reduced-motion: no-preference) {
-    .assistant-shortcut { transition: transform .16s ease; }
-    .assistant-shortcut:hover { transform: translateY(-2px); }
-    .assistant-shortcut:active { transform: scale(.96); }
+    .assistant-shortcut img { animation: assistant-jet-float 3.6s ease-in-out infinite; }
+    .assistant-shortcut:is(:hover, :focus-visible) img { animation-play-state: paused; }
 }
+
+@keyframes assistant-jet-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+}
+
+.assistant-shortcut:focus-visible {
+    outline: 2px solid var(--wijha-honey);
+    outline-offset: 3px;
+}
+
 @media print { .assistant-shortcut { display: none; } }
 
+.assistant-shortcut[hidden] { display: none; }

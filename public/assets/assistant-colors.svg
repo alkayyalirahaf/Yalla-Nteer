@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+    <filter id="midnight-and-honey" color-interpolation-filters="sRGB">
+        <feColorMatrix in="SourceGraphic" result="navy" type="matrix" values="
+            .16 .32 .06 0 .008
+            .19 .36 .06 0 .012
+            .23 .41 .08 0 .024
+            0   0   0   1 0"/>
+        <!-- Restore honey in the warm irises and the fine trim. -->
+        <feColorMatrix in="SourceGraphic" result="warmDetails" type="matrix" values="
+            0 0  0 0 0
+            0 0  0 0 0
+            0 0  0 0 0
+            4 0 -4 0 -.62"/>
+        <feColorMatrix in="SourceGraphic" result="honey" type="matrix" values="
+            .25 .47 .10 0 .30
+            .19 .37 .08 0 .21
+            .10 .20 .04 0 .09
+            0   0   0   1 0"/>
+        <feComposite in="honey" in2="warmDetails" operator="in" result="accents"/>
+        <feComposite in="accents" in2="navy" operator="atop"/>
+    </filter>
+</svg>

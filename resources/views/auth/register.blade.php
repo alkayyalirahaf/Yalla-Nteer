@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title'){{ __($title) }}@endsection
+@section('body-class', 'auth-page')
 
 @section('content')
 <div class="account-auth">
@@ -24,6 +25,5 @@
     @endif
     <p class="account-auth__switch">{{ __('Already have an account?') }} <a href="{{ route('login') }}">{{ __('Sign in') }}</a></p>
     </div>
-    <img class="account-auth__photo" src="{{ asset('assets/landing/wing.webp') }}" alt="">
 </div>
 @endsection

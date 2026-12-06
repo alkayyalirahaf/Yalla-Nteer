@@ -1,4 +1,4 @@
-Yalla Teer e-tickets
+Wijha e-tickets
 Booking reference {{ $booking->code }}
 
 @foreach($booking->passengers as $passenger)

@@ -1,6 +1,6 @@
-﻿@extends('airline-admin.flights.layout')
+@extends('airline-admin.flights.layout')
 
-@section('title', 'Airline Settings | Yalla Teer')
+@section('title', __('Airline Settings'))
 
 @section('flight-content')
 <div class="stack" style="gap: 1.5rem;">
@@ -62,10 +62,10 @@
                     <span>Current logo</span>
                     <div style="display:flex; align-items:center; gap:0.75rem; min-height:56px;">
                         @if($airline->logo)
-                            <img src="{{ asset('storage/'.$airline->logo) }}" alt="{{ $airline->name }} logo" width="56" height="56" style="object-fit:contain; border-radius:0.5rem; background:#fff; border:1px solid #e5e7eb;">
+                            <img src="{{ asset('storage/'.$airline->logo) }}" alt="{{ $airline->name }} logo" width="56" height="56" style="object-fit:contain; border-radius:0.5rem; background:#fff; border:1px solid #B9DEFF;">
                             <span class="subtle">A new upload will replace this logo.</span>
                         @else
-                            <span class="subtle" style="display:inline-flex; align-items:center; justify-content:center; width:56px; height:56px; border:1px dashed #d1d5db; border-radius:0.5rem; font-size:0.75rem;">No logo</span>
+                            <span class="subtle" style="display:inline-flex; align-items:center; justify-content:center; width:56px; height:56px; border:1px dashed #B9DEFF; border-radius:0.5rem; font-size:0.75rem;">No logo</span>
                             <span class="subtle">No airline logo uploaded yet.</span>
                         @endif
                     </div>

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', __('Find your next flight'))
-@section('body-class', 'landing')
+@section('body-class', 'landing landing-home')
 @section('display-font')
 @endsection
 
@@ -9,57 +9,61 @@
     <div class="landing-nav-links">
         <a href="#flight-search">{{ __('Flights') }}</a>
         <a href="#destinations">{{ __('Destinations') }}</a>
-        <a href="{{ route('airlines.index') }}">{{ __('Airlines') }}</a>
-        <a href="#ai-copilot">{{ __('AI Assistant') }}</a>
-        <a href="#how-it-works">{{ __('How It Works') }}</a>
+        <a href="{{ route('my.bookings') }}">{{ __('My bookings') }}</a>
     </div>
     <div class="landing-nav-actions">
-
         <x-nav-account />
         <a class="button landing-nav-book" href="#flight-search">{{ __('Find a Flight') }}</a>
     </div>
 @endsection
 
-@php
-    $catalog = json_decode(file_get_contents(resource_path('views/shared/destination-catalog.json')), true, flags: JSON_THROW_ON_ERROR);
-@endphp
-
 @section('content')
 <section class="landing-hero" aria-labelledby="landing-title">
     <div class="landing-hero-image" aria-hidden="true">
-        <video class="hero-video" muted loop playsinline preload="none" poster="{{ asset('assets/landing/catalog/jp.webp') }}">
-            <source src="{{ asset('assets/landing/hero-travel.mp4') }}" type="video/mp4">
-        </video>
+        <img src="{{ asset('assets/landing/amman.webp') }}" width="610" height="430" alt="" fetchpriority="high">
+        <video data-hero-video="{{ asset('assets/landing/wijha-hero.mp4') }}?v=2"
+            muted loop playsinline preload="none" tabindex="-1" hidden></video>
     </div>
     <div class="landing-wrap hero-copy">
         <h1 id="landing-title">{{ __('Your next flight') }} <span>{{ __('starts here.') }}</span></h1>
         <p>{{ __('Search flights and compare fares, or plan your trip with our AI assistant.') }}</p>
         <div class="actions">
             <a class="button" href="#flight-search">{{ __('Explore Flights') }} <span aria-hidden="true">↗</span></a>
-            <a class="button secondary" href="#ai-copilot">{{ __('Meet Your AI Copilot') }}</a>
         </div>
     </div>
     <div class="landing-wrap reservation-tools"><x-landing-travel-tools /></div>
 </section>
+<div class="landing-wrap assistant-entry">
+    <a href="{{ route('my.assistant') }}" aria-label="{{ __('Plan your trip with Wijha Assistant') }}">
+        <x-assistant-jet />
+    </a>
+</div>
 
 <div class="landing-journey">
 
-    <section id="destinations" class="destination-showcase" aria-labelledby="destination-showcase-title">
+    <section id="destinations" class="destination-showcase" aria-labelledby="destination-showcase-title" data-destination-carousel>
         <div class="landing-wrap showcase-heading">
             <h2 id="destination-showcase-title">{{ __('See the world') }}</h2>
             <a class="destination-directory-link" href="{{ route('destinations') }}">
                 {{ __('Browse all destinations') }} <span aria-hidden="true">&#8599;</span>
             </a>
         </div>
-        <div class="destination-track" data-destination-track tabindex="0" role="region" aria-labelledby="destination-showcase-title">
-            @foreach(collect($catalog)->pluck('places')->collapse()->keyBy('code')->only(['JP', 'TH', 'LOND', 'PARI', 'AG', 'KY', 'GD', 'KN', 'VC', 'ITO', 'LIR', 'RTB', 'OAX', 'PXM', 'TUS', 'PSP']) as $place)
-                <article class="destination-slide">
-                    <img src="{{ asset('assets/landing/catalog/' . strtolower($place['code']) . '.webp') }}" alt="" draggable="false" width="640" height="425" loading="lazy" decoding="async">
+        <div id="featured-destinations" class="landing-wrap featured-destinations">
+            @foreach([
+                ['Istanbul', 'TR', 'istanbul.webp', 129],
+                ['Dubai', 'AE', 'dubai.webp', 159],
+                ['Paris', 'FR', 'paris.webp', 249],
+                ['Cairo', 'EG', 'catalog/eg.webp', 95],
+                ['Rome', 'IT', 'catalog/it.webp', 219],
+                ['Doha', 'QA', 'catalog/qa.webp', 149],
+            ] as [$city, $country, $photo, $fare])
+                <a class="destination-slide" href="{{ route('destinations') }}#destination-{{ strtolower($country) }}">
+                    <img src="{{ asset('assets/landing/' . $photo) }}" alt="" width="640" height="425" loading="lazy" decoding="async">
                     <span class="destination-slide-copy">
-                        <span>{{ $place['code'] }}</span>
-                        <strong>{{ __($place['name']) }}</strong>
+                        <span class="destination-slide-name">{{ __($city) }}</span>
+                        <span class="destination-slide-fare">{{ __(':fare JOD', ['fare' => $fare]) }}</span>
                     </span>
-                </article>
+                </a>
             @endforeach
         </div>
     </section>
@@ -71,7 +75,7 @@
             <a class="button" href="{{ route('assistant') }}">{{ __('Start Planning with AI') }} ↗</a>
         </div>
         <div class="copilot-preview">
-            <div class="preview-header"><strong>{{ __('YallaTeer Copilot') }}</strong><span>{{ __('Conversation preview') }}</span></div>
+            <div class="preview-header"><strong>{{ __('Wijha Copilot') }}</strong><span>{{ __('Conversation preview') }}</span></div>
             <p class="chat-question" data-preview-question>{{ __('Help me find a flight to Istanbul.') }}</p>
             <p class="chat-answer" data-preview-answer aria-live="polite">{{ __('Where are you flying from? Share your dates and I can help you compare routes.') }}</p>
             <div class="prompt-list" aria-label="{{ __('Try an example prompt') }}">
@@ -145,34 +149,4 @@
     </div>
 </section>
 
-@endsection
-
-@section('footer-links')
-    <nav class="landing-footer-links" aria-label="{{ __('Footer') }}">
-        <section aria-labelledby="footer-travel">
-            <h2 id="footer-travel">{{ __('Plan your trip') }}</h2>
-            <ul>
-                <li><a href="#flight-search">{{ __('Flights') }}</a></li>
-                <li><a href="{{ route('destinations') }}">{{ __('Destinations') }}</a></li>
-                <li><a href="{{ route('airlines.index') }}">{{ __('Airlines') }}</a></li>
-                <li><a href="{{ route('assistant') }}">{{ __('AI Assistant') }}</a></li>
-            </ul>
-        </section>
-        <section aria-labelledby="footer-help">
-            <h2 id="footer-help">{{ __('Help') }}</h2>
-            <ul>
-                <li><a href="{{ route('booking.lookup') }}">{{ __('Booking lookup') }}</a></li>
-                <li><a href="{{ route('faq') }}">{{ __('FAQ') }}</a></li>
-                <li><a href="{{ route('contact') }}">{{ __('Contact') }}</a></li>
-            </ul>
-        </section>
-        <section aria-labelledby="footer-legal">
-            <h2 id="footer-legal">{{ __('Legal') }}</h2>
-            <ul>
-                <li><a href="{{ route('terms') }}">{{ __('Terms') }}</a></li>
-                <li><a href="{{ route('privacy') }}">{{ __('Privacy') }}</a></li>
-            </ul>
-        </section>
-    </nav>
-    <p class="landing-footer-copyright">© {{ now()->year }} Yalla Teer</p>
 @endsection

@@ -139,93 +139,64 @@ if (cabinPreview) {
 }
 
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const destinationTrack = document.querySelector('[data-destination-track]');
-if (destinationTrack?.children.length > 1) {
-    const slides = [...destinationTrack.querySelectorAll('.destination-slide')];
-    const edgeCount = Math.min(3, slides.length);
-    const cloneSlide = (slide) => {
-        const clone = slide.cloneNode(true);
-        clone.setAttribute('aria-hidden', 'true');
-        return clone;
-    };
-    destinationTrack.prepend(...slides.slice(-edgeCount).map(cloneSlide));
-    destinationTrack.append(...slides.slice(0, edgeCount).map(cloneSlide));
-    const trackSlides = [...destinationTrack.children];
-    const originalIndex = (index) => (index - edgeCount + slides.length) % slides.length;
-    const viewportCenter = () => {
-        const { left, width } = destinationTrack.getBoundingClientRect();
-        return left + width / 2;
-    };
-    const offset = (slide, center) => {
-        const { left, width } = slide.getBoundingClientRect();
-        return left + width / 2 - center;
-    };
-    let centered;
-    const updateCentered = () => {
-        const center = viewportCenter();
-        const nearest = trackSlides.reduce((first, next) =>
-            Math.abs(offset(next, center)) < Math.abs(offset(first, center)) ? next : first);
-        if (nearest === centered) return;
-        centered = nearest;
-        const index = originalIndex(trackSlides.indexOf(centered));
-        trackSlides.forEach((slide, position) => {
-            slide.classList.toggle('is-centered', originalIndex(position) === index);
-        });
-    };
-    const scrollToSlide = (slide, behavior = motion.matches ? 'instant' : 'smooth') => {
-        destinationTrack.scrollBy({ left: offset(slide, viewportCenter()), behavior });
+const destinationCarousel = document.querySelector('[data-destination-carousel]');
+
+if (destinationCarousel) {
+    const track = destinationCarousel.querySelector('#featured-destinations');
+    const [firstSlide, secondSlide] = track.children;
+    let inView = false;
+    let rotation;
+
+    const advanceSlide = () => {
+        const step = Math.abs(secondSlide.getBoundingClientRect().left - firstSlide.getBoundingClientRect().left);
+        const end = track.scrollWidth - track.clientWidth;
+        const offset = Math.abs(track.scrollLeft);
+        const atEnd = offset >= end - 2;
+        const target = atEnd ? 0 : Math.min(end, (Math.round(offset / step) + 1) * step);
+        const sign = getComputedStyle(track).direction === 'rtl' ? -1 : 1;
+        track.scrollTo({ left: target * sign, behavior: atEnd ? 'instant' : 'smooth' });
     };
 
-    scrollToSlide(slides[Math.floor(slides.length / 2)], 'instant');
-    updateCentered();
-    destinationTrack.addEventListener('scroll', updateCentered, { passive: true });
-    new ResizeObserver(() => scrollToSlide(centered, 'instant')).observe(destinationTrack);
-
-    let drag;
-    destinationTrack.addEventListener('scrollend', () => {
-        if (drag) return;
-        updateCentered();
-        const original = slides[originalIndex(trackSlides.indexOf(centered))];
-        if (original !== centered) {
-            scrollToSlide(original, 'instant');
-            updateCentered();
+    const updateRotation = () => {
+        clearInterval(rotation);
+        if (!motion.matches && inView && !document.hidden) {
+            rotation = setInterval(() => {
+                if (!track.matches(':hover, :focus-within')) advanceSlide();
+            }, 4500);
         }
-    });
-    destinationTrack.addEventListener('pointerdown', (event) => {
-        if (event.pointerType !== 'mouse' || event.button !== 0) return;
-        drag = { id: event.pointerId, x: event.clientX, left: destinationTrack.scrollLeft };
-    });
-    destinationTrack.addEventListener('pointermove', (event) => {
-        if (!drag || event.pointerId !== drag.id) return;
-        const distance = event.clientX - drag.x;
-        if (!drag.moved && Math.abs(distance) < 6) return;
-        if (!drag.moved) {
-            drag.moved = true;
-            destinationTrack.setPointerCapture(event.pointerId);
-            destinationTrack.classList.add('is-dragging');
-        }
-        destinationTrack.scrollLeft = drag.left - distance;
-    });
-    const endDrag = (event) => {
-        if (!drag || event.pointerId !== drag.id) return;
-        if (drag.moved) {
-            updateCentered();
-            destinationTrack.classList.remove('is-dragging');
-            scrollToSlide(centered);
-        }
-        drag = undefined;
     };
-    destinationTrack.addEventListener('pointerup', endDrag);
-    destinationTrack.addEventListener('pointercancel', endDrag);
-    destinationTrack.addEventListener('pointerleave', (event) => {
-        if (drag && !drag.moved) endDrag(event);
-    });
 
-    setInterval(() => {
-        if (motion.matches || document.hidden || drag || destinationTrack.matches(':focus-visible')) return;
-        const next = trackSlides[trackSlides.indexOf(centered) + 1];
-        if (next) scrollToSlide(next);
-    }, 6500);
+    const observer = new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        updateRotation();
+    }, { threshold: .25 });
+    observer.observe(track);
+    document.addEventListener('visibilitychange', updateRotation);
+    motion.addEventListener('change', updateRotation);
+}
+
+const heroVideo = document.querySelector('[data-hero-video]');
+
+if (heroVideo) {
+    const updatePlayback = () => {
+        if (motion.matches) {
+            heroVideo.pause();
+            heroVideo.hidden = true;
+            return;
+        }
+
+        if (!heroVideo.hasAttribute('src')) heroVideo.src = heroVideo.dataset.heroVideo;
+        heroVideo.play().catch(() => {});
+    };
+
+    heroVideo.addEventListener('playing', () => {
+        if (!motion.matches) heroVideo.hidden = false;
+    });
+    heroVideo.addEventListener('error', () => {
+        heroVideo.hidden = true;
+    });
+    motion.addEventListener('change', updatePlayback);
+    updatePlayback();
 }
 
 const journey = document.querySelector('.landing-journey');
@@ -251,20 +222,6 @@ if (journey && !motion.matches) {
     addEventListener('scroll', schedule, { passive: true });
     addEventListener('resize', schedule);
     updatePath();
-}
-
-const heroVideo = document.querySelector('.hero-video');
-if (heroVideo) {
-    const updatePlayback = () => {
-        if (motion.matches || document.hidden) {
-            heroVideo.pause();
-        } else {
-            heroVideo.play().catch(() => {});
-        }
-    };
-    document.addEventListener('visibilitychange', updatePlayback);
-    motion.addEventListener('change', updatePlayback);
-    updatePlayback();
 }
 
 for (const photo of document.querySelectorAll('[data-destination-photo]')) {
