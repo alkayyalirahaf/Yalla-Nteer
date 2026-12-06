@@ -33,6 +33,9 @@
                 @section('navigation')
                 <a href="{{ route('flights.search') }}">{{ __('Flights') }}</a>
                 <a href="{{ route('destinations') }}">{{ __('Destinations') }}</a>
+                @if(Route::has('airlines.index'))
+                    <a href="{{ route('airlines.index') }}">{{ __('Airlines') }}</a>
+                @endif
                 <a href="{{ route('booking.lookup') }}">{{ __('Booking lookup') }}</a>
                 @guest
                     <a href="{{ route('my.bookings') }}">{{ __('My bookings') }}</a>

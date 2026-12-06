@@ -20,6 +20,7 @@ use App\Http\Controllers\Customer\SeatSelectionController;
 use App\Http\Controllers\Customer\TicketController;
 use App\Http\Controllers\Customer\TravelerProfileController;
 use App\Http\Controllers\PublicFlightController;
+use App\Http\Controllers\PublicSite\AirlineController as PublicAirlineController;
 use App\Http\Controllers\PublicSite\CompareController;
 use App\Http\Controllers\PublicSite\ContactMessageController;
 use App\Http\Controllers\PublicSite\DestinationController;
@@ -48,6 +49,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(SetLandingLocale::class)->group(function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
     Route::get('/destinations', [DestinationController::class, 'index'])->name('destinations');
+    Route::get('/airlines', [PublicAirlineController::class, 'index'])->name('airlines.index');
 });
 
 Route::post('/language/{locale}', function (Request $request, string $locale) {
@@ -138,8 +140,8 @@ $adminPages = [
     'airlines' => ['/airlines', 'Airlines', ['Name', 'Airline code', 'Country', 'Status']],
     'airline-admins' => ['/airline-admins', 'Airline Admins', ['Name', 'Email', 'Airline', 'Job title']],
     'customers' => ['/customers', 'Customers', ['Name', 'Email', 'Phone', 'Balance', 'Bookings']],
-    'countries' => ['/countries', 'Countries', ['Name', 'Country code', 'Currency', 'Language', 'Local apps']],
-    'cities' => ['/cities', 'Cities', ['Name', 'Country', 'Transport', 'Tips', 'Best season']],
+    'countries' => ['/countries', 'Destinations', ['Name', 'Country code', 'Currency', 'Language', 'Local apps']],
+    'cities' => ['/cities', 'Cities', ['Name', 'Destination', 'Transport', 'Tips', 'Best season']],
     'airports' => ['/airports', 'Airports', ['Name', 'IATA code', 'City']],
     'flights' => ['/flights', 'Flights', ['Flight number', 'Airline', 'Route', 'Departure', 'Status']],
     'bookings' => ['/bookings', 'Bookings', ['Code', 'Route', 'Status', 'Total']],
@@ -295,3 +297,5 @@ use App\Http\Controllers\Customer\PassportScanController;
 Route::post('/book/passport-scan', PassportScanController::class)
     ->middleware('throttle:10,1')
     ->name('book.passport-scan');
+
+Route::get('/airlines', [PublicAirlineController::class, 'index'])->name('airlines.index');

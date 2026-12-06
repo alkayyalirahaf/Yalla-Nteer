@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', trim($__env->yieldContent('admin-title', 'Super Admin')))
+@section('title', trim($__env->yieldContent('admin-title', 'Platform Admin')))
 @section('body-class', 'super-admin-body')
 @section('navigation')@endsection
 @section('footer-links')@endsection
@@ -16,7 +16,7 @@
             ['Airlines', 'admin.airlines', 'plane'],
             ['Airline Admins', 'admin.airline-admins', 'Customers'],
             ['Customers', 'admin.customers', 'Customers'],
-            ['Countries', 'admin.countries', 'Countries'],
+            ['Destinations', 'admin.countries', 'Countries'],
             ['Credits', 'admin.credits', 'card'],
             ['Airports', 'admin.airports', 'Airports'],
             ['Flights', 'admin.flights', 'plane'],
